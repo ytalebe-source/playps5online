@@ -153,7 +153,7 @@ app.use((req, res, next) => {
 
 // Dynamic SSR SEO injection for /, console hubs, and /game/:slug.
 app.use((req, res, next) => {
-  if (req.method !== 'GET') return next();
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const resolved = resolveRoute(req.path);
   if (resolved) {
     return sendSeoPage(res, resolved.status, resolved.meta, resolved.info, resolved.bootTitleText);

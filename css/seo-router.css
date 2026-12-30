@@ -1,24 +1,240 @@
 /* Programmatic SEO Hub & Game Detail Views (explicit px units to stay independent of PS5 launcher html rem scaling) */
 
-html.seo-hydrated #seo-ssr-root {
+/* Below-the-fold semantic landing content stays visible beneath the 100vh simulator on / */
+html.seo-route-open #seo-ssr-root {
   display: none;
+}
+
+html.seo-home-scroll {
+  scroll-behavior: smooth;
+}
+
+html.seo-home-scroll body:not(.gp-active) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100vh;
+}
+
+html.seo-home-scroll #app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 #seo-ssr-root {
   position: relative;
-  z-index: 1;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 20px;
+  z-index: 5;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(0, 112, 209, 0.2), transparent 68%),
+    linear-gradient(180deg, #050811 0%, #04060c 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   color: #e8edf5;
   font-family: LockerSST, "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.6;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 #seo-ssr-root a {
   color: #6cb4ff;
   text-decoration: none;
+}
+
+.seo-home-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 56px clamp(16px, 4vw, 40px) 84px;
+}
+
+.seo-home-header {
+  margin-bottom: 48px;
+}
+
+.seo-home-header-inner {
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 14px;
+  background: rgba(11, 17, 32, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.seo-home-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.seo-home-nav a {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.seo-home-nav a:hover,
+.seo-home-nav a:focus-visible {
+  background: rgba(0, 112, 209, 0.28);
+  border-color: rgba(108, 180, 255, 0.55);
+  outline: none;
+}
+
+.seo-section-intro {
+  margin: 0 0 22px;
+  max-width: 72ch;
+  color: rgba(235, 241, 250, 0.78);
+  font-size: 15px;
+}
+
+.seo-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.seo-step-card {
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.seo-step-num {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #6cb4ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.seo-step-card p {
+  margin: 0;
+  color: rgba(235, 241, 250, 0.8);
+  font-size: 14px;
+}
+
+.seo-features-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+
+.seo-features-media {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0f1c;
+}
+
+.seo-features-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 562;
+  object-fit: cover;
+}
+
+.seo-subhead {
+  margin: 22px 0 12px !important;
+}
+
+.seo-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.seo-faq-item {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.seo-faq-item summary {
+  padding: 16px 20px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seo-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-faq-item summary::after {
+  content: "+";
+  color: #6cb4ff;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.seo-faq-item[open] summary::after {
+  content: "−";
+}
+
+.seo-faq-item p {
+  margin: 0;
+  padding: 0 20px 18px;
+  color: rgba(235, 241, 250, 0.82);
+  font-size: 14px;
+}
+
+.seo-home-footer {
+  margin-top: 40px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.seo-home-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.seo-home-footer a {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.seo-home-footer a:hover {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
+
+.seo-ssr-fallback {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px;
+}
+
+.seo-ssr-fallback a {
+  color: #6cb4ff;
 }
 
 /* Compact non-intrusive dock shown on the native launcher homepage (/) */
@@ -700,6 +916,10 @@ html.seo-route-open #boot-shell {
 
 /* Responsive adjustments */
 @media (max-width: 780px) {
+  .seo-features-split {
+    grid-template-columns: 1fr;
+  }
+
   .seo-hero-content {
     grid-template-columns: 1fr;
   }

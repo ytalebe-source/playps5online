@@ -18,7 +18,13 @@
   const win=()=>({fullscreen:!!document.fullscreenElement,focused:!window.browserGameSession?.active&&document.hasFocus()});
   const imageData=value=>typeof value==='string'&&value.length<3*1024*1024&&/^data:image\/(png|jpeg|webp);base64,/.test(value);
   const artKinds=['hero','logo','capsule','banner','icon'];
-  const browserGames=new Set(['browser-grand-theft-auto-vi']);
+  const browserGameVideos={
+    'browser-grand-theft-auto-vi':'/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4',
+    'browser-ufc-6':'/public/assets/aistudio/IMG_7135_cdde1135.MP4',
+    'browser-marvels-spider-man-2':'/public/assets/aistudio/IMG_7137_fdeb1b0a.MP4',
+    'browser-the-last-of-us-part-ii-remastered':'/public/assets/aistudio/IMG_7139_1125822e.MP4',
+  };
+  const browserGames=new Set(Object.keys(browserGameVideos));
   function localGamePatch(patch={}) {
     const result={};
     for(const key of ['favorite','hidden','removed'])if(typeof patch[key]==='boolean')result[key]=patch[key];
@@ -99,8 +105,8 @@
     async launch(id){
       const game=games.find(g=>g.id===id);
       if(!game)return unavailable('launch');
-      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
-        window.psGamePlayer.open(game,'/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4');
+      if(browserGameVideos[id]&&window.psGamePlayer){
+        window.psGamePlayer.open(game,browserGameVideos[id]);
         return {continued:true};
       }
       if(window.cinema.active){window.cinema.play();return {continued:true}}
@@ -108,10 +114,10 @@
     },
     async continueGame(id){
       if(!browserGames.has(id))return unavailable('continueGame');
-      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
+      if(browserGameVideos[id]&&window.psGamePlayer){
         if(!window.psGamePlayer.isOpen()){
           const game=games.find(g=>g.id===id);
-          if(game)window.psGamePlayer.open(game,'/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4');
+          if(game)window.psGamePlayer.open(game,browserGameVideos[id]);
         }
         return {continued:true};
       }
@@ -119,7 +125,7 @@
     },
     async closeGame(id){
       if(!browserGames.has(id))return unavailable('closeGame');
-      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
+      if(browserGameVideos[id]&&window.psGamePlayer){
         window.psGamePlayer.close();
         emit('running:changed',[]);
         return {closed:true};

@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const SITE_ORIGIN = 'https://pssimulator.live';
-  const SITE_NAME = 'PS Simulator';
+  const SITE_ORIGIN = 'https://playps5.online';
+  const SITE_NAME = 'Play PS5 Online';
   let routesData = null;
   let consoleByPath = new Map();
   let gameBySlug = new Map();
@@ -65,7 +65,11 @@
     if (!meta) return;
     document.title = meta.title;
     setCanonical(meta.canonical);
-    setMetaTag('name', 'robots', meta.robots || 'index, follow, max-image-preview:large');
+    setMetaTag(
+      'name',
+      'robots',
+      meta.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    );
     setMetaTag('name', 'description', meta.description);
     setMetaTag('property', 'og:type', meta.ogType || 'website');
     setMetaTag('property', 'og:site_name', SITE_NAME);
@@ -128,7 +132,7 @@
     const links = routesData.consoles
       .map(c => `<a href="${escapeHtml(c.path)}" data-seo-link="1">${escapeHtml(c.shortLabel)}</a>`)
       .join('');
-    dockEl.innerHTML = `<span class="seo-dock-label">Explore</span>${links}`;
+    dockEl.innerHTML = `<span class="seo-dock-label">Explore</span>${links}<a href="#seo-guide" data-scroll-guide="1">Guide &amp; FAQ</a>`;
     document.body.appendChild(dockEl);
   }
 
@@ -154,7 +158,7 @@
     return `<header class="seo-topbar">
       <a class="seo-brand" href="/" data-seo-link="1">
         <span class="seo-brand-dot" aria-hidden="true"></span>
-        <span>PS Simulator</span>
+        <span>Play PS5 Online</span>
       </a>
       <nav class="seo-nav" aria-label="Main console navigation">
         <a href="/" data-seo-link="1">Launcher</a>
@@ -184,7 +188,7 @@
       .map(
         g => `<a class="seo-game-card" href="/game/${escapeHtml(g.slug)}" data-seo-link="1">
           <div class="seo-game-thumb">
-            <img src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.name)} cover art on ${escapeHtml(g.platformLabel)}" loading="lazy" width="320" height="320">
+            <img src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.name)} cover art on ${escapeHtml(g.platformLabel)}" loading="lazy" decoding="async" width="320" height="320">
           </div>
           <div class="seo-game-info">
             <h3 class="seo-game-title">${escapeHtml(g.name)}</h3>
@@ -215,7 +219,7 @@
 
   function renderFooter() {
     return `<footer class="seo-footer">
-      <span>PS Simulator — Independent browser launcher UI for PS5, PS4, PS3 &amp; Xbox controllers.</span>
+      <span>Play PS5 Online (playps5.online) — Independent browser PS5 simulator experience.</span>
       <span><a href="/" data-seo-link="1">Open Simulator</a> · <a href="/sitemap.xml">Sitemap</a></span>
     </footer>`;
   }
@@ -279,7 +283,7 @@
             ${routesData.themes
               .map(
                 t => `<article class="seo-theme-card">
-                  <img src="${escapeHtml(t.preview)}" alt="${escapeHtml(t.previewAlt)}" loading="lazy" width="640" height="360">
+                  <img src="${escapeHtml(t.preview)}" alt="${escapeHtml(t.previewAlt)}" loading="lazy" decoding="async" width="1000" height="562">
                   <div class="seo-theme-body">
                     <h3 class="seo-h3">${escapeHtml(t.label)} (${escapeHtml(t.shortLabel)})</h3>
                     <p>${escapeHtml(t.summary)}</p>
@@ -322,7 +326,7 @@
               </div>
             </div>
             <div class="${mediaClass}">
-              <img src="${escapeHtml(hub.image)}" alt="${escapeHtml(hub.imageAlt)}" width="640" height="360">
+              <img src="${escapeHtml(hub.image)}" alt="${escapeHtml(hub.imageAlt)}" width="${isXbox ? 1024 : 1000}" height="${isXbox ? 1024 : 562}" fetchpriority="high" decoding="async">
             </div>
           </div>
         </section>
@@ -396,7 +400,7 @@
               </div>
             </div>
             <div class="seo-hero-media is-square">
-              <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.name)} cover art on ${escapeHtml(game.platformLabel)}" width="400" height="400">
+              <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.name)} cover art on ${escapeHtml(game.platformLabel)}" width="400" height="400" fetchpriority="high" decoding="async">
             </div>
           </div>
         </section>
@@ -463,11 +467,13 @@
     if (resolved.kind === 'home') {
       lastNonGamePath = '/';
       document.documentElement.classList.remove('seo-route-open');
+      document.documentElement.classList.add('seo-home-scroll');
       viewEl.hidden = true;
       dockEl.hidden = false;
       return;
     }
 
+    document.documentElement.classList.remove('seo-home-scroll');
     if (resolved.kind === 'console') {
       lastNonGamePath = resolved.path;
       const params = new URLSearchParams(search || '');
@@ -548,8 +554,21 @@
     mo.observe(document.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['open', 'hidden'] });
   }
 
-  // Intercept clicks on internal SEO links and action buttons.
+  // Intercept clicks on internal SEO links, smooth-scroll anchors, and action buttons.
   document.addEventListener('click', event => {
+    const scrollGuideBtn = event.target.closest?.('[data-scroll-guide]');
+    if (scrollGuideBtn) {
+      event.preventDefault();
+      const target = document.getElementById('seo-guide') || document.getElementById('seo-ssr-root');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const scrollTopBtn = event.target.closest?.('[data-scroll-top]');
+    if (scrollTopBtn) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const themeBtn = event.target.closest?.('[data-apply-theme]');
     if (themeBtn) {
       event.preventDefault();

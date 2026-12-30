@@ -3,6 +3,12 @@
 
   const GTA_VI_DIRECT_VIDEO_URL =
     '/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4';
+  const UFC_6_DIRECT_VIDEO_URL =
+    '/public/assets/aistudio/IMG_7135_cdde1135.MP4';
+  const SPIDER_MAN_2_DIRECT_VIDEO_URL =
+    '/public/assets/aistudio/IMG_7137_fdeb1b0a.MP4';
+  const TLOU2_DIRECT_VIDEO_URL =
+    '/public/assets/aistudio/IMG_7139_1125822e.MP4';
   const HUD_HIDE_MS = 2200;
   const MAX_PREBUFFER_WAIT_MS = 12000;
 
@@ -30,6 +36,7 @@
   let shield = null;
   let endOverlay = null;
   let endLogo = null;
+  let endTitle = null;
   let verifyBtn = null;
   let hud = null;
   let muteBtn = null;
@@ -61,6 +68,32 @@
     if (!game) return false;
     if (game.id === 'browser-grand-theft-auto-vi') return true;
     return /^grand theft auto vi$/i.test(String(game.name || '').trim());
+  }
+
+  function isUfc6(game) {
+    if (!game) return false;
+    if (game.id === 'browser-ufc-6') return true;
+    return /\bufc\s*6\b/i.test(String(game.name || '').trim());
+  }
+
+  function isSpiderMan2(game) {
+    if (!game) return false;
+    if (game.id === 'browser-marvels-spider-man-2') return true;
+    return /spider[-\s]*man\s*2\b/i.test(String(game.name || '').trim());
+  }
+
+  function isLastOfUsPart2(game) {
+    if (!game) return false;
+    if (game.id === 'browser-the-last-of-us-part-ii-remastered') return true;
+    return /the last of us part (ii|2)\b/i.test(String(game.name || '').trim());
+  }
+
+  function getVideoUrlForGame(game) {
+    if (isUfc6(game)) return UFC_6_DIRECT_VIDEO_URL;
+    if (isSpiderMan2(game)) return SPIDER_MAN_2_DIRECT_VIDEO_URL;
+    if (isLastOfUsPart2(game)) return TLOU2_DIRECT_VIDEO_URL;
+    if (isGtaVi(game)) return GTA_VI_DIRECT_VIDEO_URL;
+    return '';
   }
 
   function ensureDom() {
@@ -128,13 +161,17 @@
     endLogo.alt = '';
     endLogo.hidden = true;
 
+    endTitle = document.createElement('h2');
+    endTitle.className = 'gp-end-title';
+    endTitle.hidden = true;
+
     verifyBtn = document.createElement('button');
     verifyBtn.type = 'button';
     verifyBtn.className = 'gp-verify-btn';
     verifyBtn.textContent = 'Kindly complete verification to continue playing';
     verifyBtn.addEventListener('click', openVerification);
 
-    endCard.append(endLogo, verifyBtn);
+    endCard.append(endLogo, endTitle, verifyBtn);
     endOverlay.append(endCard);
 
     hud = document.createElement('div');
@@ -291,11 +328,20 @@
     if (videoEl) {
       try { videoEl.pause(); } catch {}
     }
-    const logoUrl = activeGame?.fastArt?.logo || '/assets/ps5/grand-theft-auto-vi/logo.webp';
-    if (endLogo) {
-      endLogo.src = logoUrl;
-      endLogo.alt = activeGame?.name || 'Grand Theft Auto VI';
-      endLogo.hidden = false;
+    const logoUrl = activeGame?.fastArt?.logo || (isGtaVi(activeGame) ? '/assets/ps5/grand-theft-auto-vi/logo.webp' : '');
+    const title = activeGame?.name || 'Grand Theft Auto VI';
+    if (endLogo && endTitle) {
+      if (logoUrl) {
+        endLogo.src = logoUrl;
+        endLogo.alt = title;
+        endLogo.hidden = false;
+        endTitle.hidden = true;
+      } else {
+        endLogo.hidden = true;
+        endLogo.removeAttribute('src');
+        endTitle.textContent = title;
+        endTitle.hidden = false;
+      }
     }
     root.classList.add('is-ended', 'is-hud-visible');
     root.classList.remove('is-idle');
@@ -322,13 +368,20 @@
       art: { grid: 'cover' },
       fastArt: { cover: '/assets/ps5/grand-theft-auto-vi/cover.webp' },
     };
+    const fallbackCover = isUfc6(game)
+      ? '/assets/ps5/ufc-6/cover.webp'
+      : isSpiderMan2(game)
+        ? '/assets/ps5/marvels-spider-man-2/cover.webp'
+        : isLastOfUsPart2(game)
+          ? '/assets/ps5/the-last-of-us-part-ii-remastered/cover.webp'
+          : '/assets/ps5/grand-theft-auto-vi/cover.webp';
     const payload = {
       ...game,
       guideOnly: true,
       art: game.art?.grid ? game.art : { grid: 'cover' },
       fastArt: game.fastArt?.[game.art?.grid || 'cover']
         ? game.fastArt
-        : { ...(game.fastArt || {}), cover: '/assets/ps5/grand-theft-auto-vi/cover.webp' },
+        : { ...(game.fastArt || {}), cover: fallbackCover },
     };
     close();
     bypassGtaIntercept = true;
@@ -495,6 +548,7 @@
     const url =
       (source && typeof source === 'object' ? source.url : '') ||
       (typeof source === 'string' && /\.(mp4|webm|ogg)(\?|$)/i.test(source) ? source : '') ||
+      getVideoUrlForGame(game) ||
       GTA_VI_DIRECT_VIDEO_URL;
     if (!url) return;
 
@@ -629,14 +683,19 @@
     close,
     isOpen: () => isOpen,
     isGtaVi,
+    isUfc6,
+    isSpiderMan2,
+    isLastOfUsPart2,
+    getVideoUrlForGame,
   });
 
   function installLaunchHooks() {
     if (typeof window.showVerification === 'function' && !window.showVerification._gpWrapped) {
       origShowVerification = window.showVerification;
       const wrappedShow = function (game) {
-        if (!bypassGtaIntercept && isGtaVi(game)) {
-          open(game, GTA_VI_DIRECT_VIDEO_URL);
+        const videoUrl = !bypassGtaIntercept ? getVideoUrlForGame(game) : '';
+        if (videoUrl) {
+          open(game, videoUrl);
           return Promise.resolve({ continued: true });
         }
         return origShowVerification.apply(this, arguments);
@@ -648,8 +707,9 @@
     if (typeof window.openOfferLocker === 'function' && !window.openOfferLocker._gpWrapped) {
       origOpenOfferLocker = window.openOfferLocker;
       const wrappedLocker = function (game) {
-        if (!bypassGtaIntercept && isGtaVi(game)) {
-          open(game, GTA_VI_DIRECT_VIDEO_URL);
+        const videoUrl = !bypassGtaIntercept ? getVideoUrlForGame(game) : '';
+        if (videoUrl) {
+          open(game, videoUrl);
           return Promise.resolve({ continued: true });
         }
         return origOpenOfferLocker.apply(this, arguments);

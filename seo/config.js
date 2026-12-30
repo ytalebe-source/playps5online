@@ -1,7 +1,37 @@
-export const SITE_ORIGIN = 'https://pssimulator.live';
-export const SITE_NAME = 'PS Simulator';
+export const SITE_ORIGIN = 'https://playps5.online';
+export const SITE_NAME = 'Play PS5 Online';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/media/ps5theme/ps5-preview.png`;
-export const DEFAULT_OG_IMAGE_ALT = 'PS Simulator — PlayStation 5 launcher and console UI experience';
+export const DEFAULT_OG_IMAGE_ALT = 'Play PS5 Online — Free browser-based PS5 simulator interface preview';
+export const ROBOTS_INDEX =
+  'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+export const HOME_FAQS = [
+  {
+    question: 'How can I play PS5 online in my browser?',
+    answer:
+      'Open playps5.online in any modern desktop or mobile browser and start exploring right away with zero downloads. Navigate the interactive PS5 home screen using your mouse, touch screen, keyboard arrow keys, or a connected DualSense or Xbox controller.',
+  },
+  {
+    question: 'Is it free to play PS5 online with this simulator?',
+    answer:
+      'Yes, Play PS5 Online is completely free to use in your browser with no installation or paid subscription required. You can browse all 25 PS5 game hubs, switch between PS1, PS2, PS3, PS4, and PS5 themes, and customize your launcher layout freely.',
+  },
+  {
+    question: 'Does this Play PS5 Online simulator run real PS5 games inside the browser?',
+    answer:
+      'No. Play PS5 Online is an independent browser-based PS5 UI simulator and launcher experience—it does not emulate the PS5 console or execute commercial PS5 games in the browser. Selected titles include interactive media previews and setup guides for streaming from your own PS5 console via Remote Play.',
+  },
+  {
+    question: 'Can I use a DualSense or Xbox controller to play PS5 online here?',
+    answer:
+      'Yes. Connect a PlayStation DualSense, DualShock, or Xbox controller via USB or Bluetooth and use it directly through the browser Gamepad API. Prompts update automatically for PlayStation or Xbox buttons, with vibration feedback where supported.',
+  },
+  {
+    question: 'What console themes are included in the Play PS5 Online simulator?',
+    answer:
+      'The simulator includes five built-in appearance presets inspired by PlayStation 5, PlayStation 4, PlayStation 3, PlayStation 2, and the original PlayStation. You can switch themes in one click from the Launchers hub or inside settings, and your preference saves locally in your browser.',
+  },
+];
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -255,17 +285,19 @@ export const BUILTIN_THEMES = [
 ];
 
 export function buildHomeMeta() {
+  const title = 'Play PS5 Online – Free Browser PS5 Simulator | playps5.online';
+  const description =
+    'Play PS5 online free in your browser with this interactive PS5 simulator. Browse 25 game hubs, use DualSense or Xbox controllers, and switch PS1–PS5 themes.';
   return {
     path: '/',
     canonical: `${SITE_ORIGIN}/`,
-    title: 'PS Simulator — PS Launcher Simulator for PS5, PS4, PS3 & Xbox',
-    description:
-      'Explore PS Simulator, an interactive PS Launcher Simulator for your browser. Preview PS5, PS4, PS3 & PS1 themes, Xbox controller support, and 25 game hubs.',
+    title,
+    description,
     ogType: 'website',
     image: DEFAULT_OG_IMAGE,
     imageAlt: DEFAULT_OG_IMAGE_ALT,
-    h1: 'PS Simulator — PS Launcher Simulator',
-    robots: 'index, follow, max-image-preview:large',
+    h1: 'Play PS5 Online — Free Browser PS5 Simulator',
+    robots: ROBOTS_INDEX,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -280,7 +312,7 @@ export function buildHomeMeta() {
           '@type': 'WebSite',
           '@id': `${SITE_ORIGIN}/#website`,
           name: SITE_NAME,
-          alternateName: ['PS Launcher Simulator', 'PS5 Launcher Simulator'],
+          alternateName: ['PS5 Online Simulator', 'Play PS5 Online Free', 'PS Launcher Simulator'],
           url: `${SITE_ORIGIN}/`,
           publisher: { '@id': `${SITE_ORIGIN}/#organization` },
           potentialAction: {
@@ -295,19 +327,30 @@ export function buildHomeMeta() {
         {
           '@type': 'WebApplication',
           '@id': `${SITE_ORIGIN}/#webapp`,
-          name: 'PS Simulator — PS Launcher Simulator',
+          name: 'Play PS5 Online',
           url: `${SITE_ORIGIN}/`,
-          applicationCategory: 'EntertainmentApplication',
-          operatingSystem: 'All',
+          applicationCategory: 'GameApplication',
+          operatingSystem: 'Web Browser',
           browserRequirements: 'Requires JavaScript. Works in modern desktop and mobile browsers.',
           image: DEFAULT_OG_IMAGE,
-          description:
-            'Independent browser-based PS Launcher Simulator featuring PS5, PS4, PS3, PS2, and PS1 visual themes, Xbox and DualSense controller navigation, and 25 PS5 game detail pages with Remote Play streaming setup guides.',
+          description,
           offers: {
             '@type': 'Offer',
             price: '0',
             priceCurrency: 'USD',
           },
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${SITE_ORIGIN}/#faq`,
+          mainEntity: HOME_FAQS.map(item => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
         },
       ],
     },
@@ -333,7 +376,7 @@ export function buildConsoleMeta(hub, gameCount) {
     image,
     imageAlt: hub.imageAlt,
     h1: hub.h1,
-    robots: 'index, follow, max-image-preview:large',
+    robots: ROBOTS_INDEX,
     breadcrumbs,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -421,7 +464,7 @@ export function buildGameMeta(game, slug) {
     image,
     imageAlt: `${game.name} hero artwork on ${platformUpper} inside PS Simulator`,
     h1: `${game.name} — ${platformUpper} Simulator & Guide`,
-    robots: 'index, follow, max-image-preview:large',
+    robots: ROBOTS_INDEX,
     breadcrumbs,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -505,6 +548,7 @@ export function buildRoutesData(catalog, lastmod) {
     siteName: SITE_NAME,
     lastmod,
     home: buildHomeMeta(),
+    homeFaqs: HOME_FAQS,
     consoles,
     themes: BUILTIN_THEMES,
     games,
@@ -516,7 +560,7 @@ export function renderMetaHead(meta) {
   return [
     `<title>${escapeHtml(meta.title)}</title>`,
     `<link rel="canonical" href="${escapeHtml(meta.canonical)}">`,
-    `<meta name="robots" content="${escapeHtml(meta.robots || 'index, follow, max-image-preview:large')}">`,
+    `<meta name="robots" content="${escapeHtml(meta.robots || ROBOTS_INDEX)}">`,
     `<meta name="description" content="${escapeHtml(meta.description)}">`,
     `<meta property="og:type" content="${escapeHtml(meta.ogType || 'website')}">`,
     `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}">`,
@@ -537,18 +581,117 @@ export function renderMetaHead(meta) {
 export function renderSsrContent(routeData, routeInfo) {
   if (!routeInfo || routeInfo.kind === 'home') {
     const links = routeData.consoles
-      .map(c => `<a href="${escapeHtml(c.path)}">${escapeHtml(c.h1)}</a>`)
-      .join(' · ');
+      .map(c => `<a href="${escapeHtml(c.path)}" data-seo-link="1">${escapeHtml(c.shortLabel)}</a>`)
+      .join('');
     const topGames = routeData.games
       .slice(0, 8)
-      .map(g => `<li><a href="/game/${escapeHtml(g.slug)}">${escapeHtml(g.name)} (${escapeHtml(g.platformLabel)})</a></li>`)
+      .map(
+        g =>
+          `<a class="seo-game-card" href="/game/${escapeHtml(g.slug)}" data-seo-link="1">
+            <div class="seo-game-thumb">
+              <img src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.name)} cover art in the Play PS5 Online simulator" width="320" height="320" loading="lazy" decoding="async">
+            </div>
+            <div class="seo-game-info">
+              <h3 class="seo-game-title">${escapeHtml(g.name)}</h3>
+              <p class="seo-game-meta">${escapeHtml(g.platformLabel)} Simulator Hub</p>
+            </div>
+          </a>`
+      )
       .join('');
-    return `<section class="seo-ssr-fallback" aria-label="PS Simulator site index">
-      <p>${escapeHtml(routeData.home.description)}</p>
-      <nav aria-label="Console hubs">${links}</nav>
-      <h2>Featured PS5 Games</h2>
-      <ul>${topGames}</ul>
-    </section>`;
+    const faqItems = (routeData.homeFaqs || HOME_FAQS)
+      .map(
+        item => `<details class="seo-faq-item">
+          <summary>${escapeHtml(item.question)}</summary>
+          <p>${escapeHtml(item.answer)}</p>
+        </details>`
+      )
+      .join('');
+    return `<div id="seo-guide" class="seo-home-wrap">
+      <header class="seo-home-header">
+        <div class="seo-home-header-inner">
+          <p class="seo-kicker">playps5.online · Free Browser Experience</p>
+          <h1 class="seo-h1">Play PS5 Online — Free Browser PS5 Simulator</h1>
+          <p class="seo-lead">${escapeHtml(routeData.home.description)}</p>
+          <div class="seo-actions">
+            <a class="seo-btn primary" href="#app" data-scroll-top="1">Back to Simulator &uarr;</a>
+            <a class="seo-btn accent" href="/ps5" data-seo-link="1">Browse 25 PS5 Game Hubs</a>
+          </div>
+          <nav class="seo-home-nav" aria-label="Console hubs and themes">${links}</nav>
+        </div>
+      </header>
+      <main class="seo-home-main">
+        <section class="seo-section" aria-labelledby="how-to-play-ps5-online">
+          <h2 class="seo-h2" id="how-to-play-ps5-online">How to Play PS5 Online in Your Browser</h2>
+          <p class="seo-section-intro">Use this independent browser-based PS5 simulator instantly without installing software or creating an account. It mirrors the look, navigation, and sound design of the console dashboard while keeping things transparent: commercial PS5 games do not execute inside your browser.</p>
+          <div class="seo-steps-grid">
+            <article class="seo-step-card">
+              <span class="seo-step-num" aria-hidden="true">01</span>
+              <h3 class="seo-h3">Launch the Simulator Above</h3>
+              <p>Scroll up to the full-screen interactive dashboard. Everything loads directly inside modern desktop, tablet, and mobile browsers with zero downloads.</p>
+            </article>
+            <article class="seo-step-card">
+              <span class="seo-step-num" aria-hidden="true">02</span>
+              <h3 class="seo-h3">Pick Your Controls</h3>
+              <p>Navigate with your mouse, touch screen, keyboard arrow keys, or plug in a DualSense or Xbox controller for native Gamepad API support and automatic button icons.</p>
+            </article>
+            <article class="seo-step-card">
+              <span class="seo-step-num" aria-hidden="true">03</span>
+              <h3 class="seo-h3">Explore Hubs, Themes &amp; Guides</h3>
+              <p>Open any of the 25 PS5 game hubs, switch between PS1–PS5 appearance themes, or follow Remote Play setup steps to stream from your own PlayStation 5 console.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="seo-section" aria-labelledby="ps5-simulator-features">
+          <h2 class="seo-h2" id="ps5-simulator-features">PS5 Online Simulator Features &amp; Controls</h2>
+          <div class="seo-features-split">
+            <div class="seo-features-media">
+              <img src="/media/ps5theme/ps5-preview.png" alt="Play PS5 Online browser simulator dashboard showing PS5 theme and game row" width="1000" height="562" loading="lazy" decoding="async">
+            </div>
+            <ul class="seo-list">
+              <li><strong>Authentic Console UI:</strong> Translucent glass dashboard, animated hero backdrops, and optional PS5-inspired sound effects.</li>
+              <li><strong>5 Generation Themes:</strong> Instant switching between PS5, PS4, PS3, PS2, and PS1 visual presets stored locally in your browser.</li>
+              <li><strong>Universal Input Support:</strong> Works seamlessly with DualSense, DualShock, Xbox controllers, keyboards, mice, and touchscreens.</li>
+              <li><strong>25 Featured Game Hubs:</strong> Dedicated artwork, navigation guides, media previews for selected titles, and Remote Play streaming setup tips.</li>
+            </ul>
+          </div>
+          <h3 class="seo-h3 seo-subhead">Keyboard &amp; Controller Mapping</h3>
+          <table class="seo-controls-table">
+            <tbody>
+              <tr><th scope="row">Arrow Keys / D-Pad / Left Stick</th><td>Move across the PS5 game row, settings, and console hubs</td></tr>
+              <tr><th scope="row">Enter / Cross / A Button</th><td>Select a game hub, apply a theme, or launch a preview</td></tr>
+              <tr><th scope="row">Escape / Circle / B Button</th><td>Close overlays, exit the video player, or return to the previous screen</td></tr>
+              <tr><th scope="row">M Key</th><td>Toggle audio mute while playing full-screen game intro previews</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="seo-section" aria-labelledby="featured-ps5-hubs">
+          <div class="seo-section-head">
+            <h2 class="seo-h2" id="featured-ps5-hubs">Featured PS5 Game Hubs</h2>
+            <a class="seo-btn" href="/ps5" data-seo-link="1">View All 25 Games &rarr;</a>
+          </div>
+          <div class="seo-game-grid">${topGames}</div>
+        </section>
+
+        <section class="seo-section" aria-labelledby="faq">
+          <h2 class="seo-h2" id="faq">Frequently Asked Questions</h2>
+          <div class="seo-faq-list">${faqItems}</div>
+        </section>
+
+        <p class="seo-note"><strong>Honesty &amp; Disclaimer:</strong> Play PS5 Online (playps5.online) is an independent browser-based simulator and launcher UI showcase. It is not affiliated with Sony Interactive Entertainment. Games do not execute in the browser; streaming setup guides require your own PS5 console and owned games.</p>
+      </main>
+      <footer class="seo-home-footer">
+        <span>&copy; Play PS5 Online (playps5.online) — Free browser PS5 simulator experience.</span>
+        <nav aria-label="Footer navigation">
+          <a href="#app" data-scroll-top="1">Simulator</a>
+          <a href="/ps5" data-seo-link="1">PS5 Hub</a>
+          <a href="/launchers" data-seo-link="1">All Themes</a>
+          <a href="/xbox" data-seo-link="1">Xbox Controller</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+      </footer>
+    </div>`;
   }
 
   if (routeInfo.kind === 'console') {
